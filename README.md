@@ -81,11 +81,9 @@ Complétez toutes les missions pour gagner :
 
 <table>
   <tr>
-    <th>Inspiration</th>
     <th>Réalisation</th>
   </tr>
   <tr>
-    <td><img src="assets/violet_example.jpg" height="250px" /></td>
     <td><img src="assets/purple_screen.png" height="250px" /></td>
   </tr>
 </table>
