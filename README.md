@@ -53,23 +53,34 @@ Complétez toutes les missions pour gagner :
 
 **Quest Panel (Inspiration vs Réalisation)**
 
-![Quest Example](assets/quest_example.jpg) ![Status Example](assets/quest_screen.png)
+<div style="display: flex; gap: 10px; margin: 10px 0;">
+  <img src="assets/quest_example.jpg" style="max-height: 250px; object-fit: contain;" />
+  <img src="assets/quest_screen.png" style="max-height: 250px; object-fit: contain;" />
+</div>
 
 **Status Panel (Inspiration vs Réalisation)**
 
-![Status Example](assets/status_example.jpeg) ![Status Screen](assets/status_screen.png)
+<div style="display: flex; gap: 10px; margin: 10px 0;">
+  <img src="assets/status_example.jpeg" style="max-height: 250px; object-fit: contain;" />
+  <img src="assets/status_screen.png" style="max-height: 250px; object-fit: contain;" />
+</div>
+
+### Mode Violet (Niveau 120-999)
+
+**Violet (Réalisation)**
+
+<div style="display: flex; gap: 10px; margin: 10px 0;">
+  <img src="assets/purple_screen.png" style="max-height: 250px; object-fit: contain;" />
+</div>
 
 ### Mode Or / Nation (Niveau 1000+)
 
 **Gold (Inspiration vs Réalisation)**
 
-![Gold Example](assets/gold_example.jpg) ![Gold Screen](assets/gold_screen.png)
-
-### Mode Violet (Niveau 120-999)
-
-**Violet**
-
-![Violet Screen](assets/purple_screen.png)
+<div style="display: flex; gap: 10px; margin: 10px 0;">
+  <img src="assets/gold_example.jpg" style="max-height: 250px; object-fit: contain;" />
+  <img src="assets/gold_screen.png" style="max-height: 250px; object-fit: contain;" />
+</div>
 
 ---
 
