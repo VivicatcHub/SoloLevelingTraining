@@ -1,0 +1,115 @@
+/* ==================== VIOLET MODE (SHADOW MONARCH) ==================== */
+.violet-mode {
+  --color-primary: #2a1b4f;
+  --color-primary-light: #5a3d8f;
+  --color-text-secondary: #c084dd;
+  border-color: var(--color-primary-light);
+}
+
+.violet-mode .panel-corner {
+  opacity: 0.8;
+  filter: hue-rotate(50deg) saturate(1.5);
+}
+
+.violet-mode .missions-boo img {
+  filter: hue-rotate(50deg) saturate(1.5);
+}
+
+.violet-mode .blue-bar {
+  background-color: var(--color-primary-light);
+}
+
+.violet-mode .blue-bar .bar-diamond {
+  color: #c084dd;
+}
+
+.violet-mode .missions-title-section {
+  background-color: rgba(90, 61, 143, 0.4);
+  border-color: var(--color-primary-light);
+}
+
+.violet-mode .missions-title-section span {
+  color: #c084dd;
+}
+
+.violet-mode .stat-line span:last-child,
+.violet-mode .char-line span {
+  color: #c084dd;
+}
+
+.violet-mode .quest-score:disabled {
+  color: #c084dd;
+}
+
+.violet-mode .objectives-title {
+  color: #c084dd;
+}
+
+.violet-mode .quest-description {
+  color: #c084dd;
+}
+
+.violet-mode .warning-section {
+  color: #c084dd;
+}
+
+.violet-mode .hp-fill {
+  background-color: #cc66ff;
+}
+
+.violet-mode .mp-fill {
+  background-color: #9944dd;
+}
+
+/* Violet mode - Quest Panel styling */
+.violet-mode .quest-panel {
+  border-color: var(--color-primary-light);
+}
+
+.violet-mode .quest-panel .missions-title-section {
+  background-color: rgba(90, 61, 143, 0.4);
+  border-color: var(--color-primary-light);
+}
+
+.violet-mode .quest-panel .missions-title-section h2 {
+  color: #c084dd;
+}
+
+.violet-mode .quest-panel .missions-title-section span {
+  color: #c084dd;
+}
+
+.violet-mode .quest-panel .objectives-title {
+  color: #c084dd;
+}
+
+.violet-mode .quest-panel .warning-section {
+  color: #c084dd;
+  border-color: var(--color-primary-light);
+}
+
+.violet-mode .quest-panel .mission-item {
+  border-color: var(--color-primary-light);
+}
+
+.violet-mode .quest-panel .mission-item:hover {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 10px rgba(192, 132, 221, 0.3);
+}
+
+.violet-mode .quest-panel .quest-name,
+.violet-mode .quest-panel .quest-score:disabled {
+  color: #c084dd;
+}
+
+.violet-mode .quest-panel .quest-description {
+  color: #c084dd;
+}
+
+.violet-mode .quest-panel {
+  color: #c084dd;
+}
+
+.violet-mode .quest-panel .missions-boo img {
+  filter: hue-rotate(240deg) saturate(1.5);
+}

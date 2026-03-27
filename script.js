@@ -1,310 +1,448 @@
-document.addEventListener('DOMContentLoaded', (event) => {
-    ["Pompes", "Abdos", "Squats", "Course"].forEach(element => {
-        checkButtonStatus(element);
-    })
-    checkDatas();
-});
+const StateManager = (() => {
+  const DEFAULTS = {
+    Name: "SUNG JIN-WOO",
+    Job: "NONE",
+    Title: "NONE",
+    Class: "AUCUN",
+    Rank: "E",
+    Hp: 100,
+    Mp: 10,
+    Strength: 16,
+    Vitality: 10,
+    Agility: 10,
+    Intelligence: 10,
+    Sense: 10,
+    Ap: 0,
+    Level: 1,
+  };
 
-function ModifNom() {
-    var userInput = prompt("Votre nom de chasseur:", "SUNG JIN-WOO");
-    localStorage.setItem('Name', userInput);
-    document.getElementById("name").textContent = userInput;
-}
+  const STATS = ["Strength", "Vitality", "Agility", "Intelligence", "Sense"];
+  const QUESTS = ["Pompes", "Abdos", "Squats", "Course"];
 
-function ChangeColor() {
-    box = document.getElementById("container2");
-    box.className = "containerGold"
-    box.innerHTML = `
-    <div class="MissionsGold">
-        <div class="HeadGold">
-            <div class="Box20">STATUT</div>
-            <div class="Box21">- X</div>
-            <div class="Box22">
-                <span id="Nom">NOM : <span id="name">${localStorage.getItem('Name')}</span> <button onclick="ModifNom()"><i class="fi fi-rr-settings" style="font-size: x-small"></i></button></span>
-            </div>
-            <div class="Box23">
-                <span id="Niveau">NIV. <span id="level">${formatNumberWithSpaces(localStorage.getItem('Level'))}</span></span><br>
-            </div>
-            <div class="Box24">
-                <span id="Classe">CLASSE : <span id="class">${localStorage.getItem('Class')}</span></span><br>
-                <span id="Rang">RANG : <span id="rank">${localStorage.getItem('Rank')}</span></span><br>
-            </div>
-        </div>
-        <div class="MIDGold">
-            <div class="Box25">
-                <span id="HP">HP : <span id="hp">${formatNumberWithSpaces(localStorage.getItem('Hp'))}</span></span><br>
-                <span id="Fatigue">FATIGUE : <span id="fatigue">0</span></span>
-            </div>
-            <div class="Box26">
-                <span id="MP">MP : <span id="mp">${formatNumberWithSpaces(localStorage.getItem('Mp'))}</span></span>
-            </div>
-        </div>
-        <div class="BodyGold">
-            <div class="Box27">
-                <span id="Force">FORCE : <span id="number">${formatNumberWithSpaces(localStorage.getItem('Force'))}</span></span><br>
-                <span id="Agilité">AGILITÉ : <span id="number">${formatNumberWithSpaces(localStorage.getItem('Agilité'))}</span></span><br>
-                <span id="Perception">PERCEPTION : <span id="number">${formatNumberWithSpaces(localStorage.getItem('Perception'))}</span></span>
-            </div>
-            <div class="Box28">
-                <span id="Endurance">ENDURANCE : <span id="number">${formatNumberWithSpaces(localStorage.getItem('Endurance'))}</span></span><br>
-                <span id="Intelligence">INTELLIGENCE : <span id="number">${formatNumberWithSpaces(localStorage.getItem('Intelligence'))}</span></span><br>
-                <button id="pt-dispo" onclick="LevelUp()">AP : <span id="ap">${formatNumberWithSpaces(localStorage.getItem('Ap'))}</span></button>
-            </div>
-            <div class="Box29">
-            </div>
-        </div>
-    </div>`
-}
+  const MAX_HP = (level) => 100 + (level - 1) * 475;
+  const MAX_MP = (level) => 10 + (level - 1) * 330;
 
-function checkDatas() {
-    NAME = localStorage.getItem('Name');
-    if (NAME === null) {
-        ModifNom();
-    }
-    CLASS = localStorage.getItem('Class');
-    if (CLASS === null) {
-        localStorage.setItem('Class', "AUCUN");
-    }
-    RANK = localStorage.getItem('Rank');
-    if (RANK === null) {
-        localStorage.setItem('Rank', "E");
-    }
-    HP = localStorage.getItem('Hp');
-    if (HP === null) {
-        localStorage.setItem('Hp', 100);
-    }
-    MP = localStorage.getItem('Mp');
-    if (MP === null) {
-        localStorage.setItem('Mp', 10);
-    }
-    FORCE = localStorage.getItem('Force');
-    if (FORCE === null) {
-        localStorage.setItem('Force', 10);
-    }
-    AGILITE = localStorage.getItem('Agilité');
-    if (AGILITE === null) {
-        localStorage.setItem('Agilité', 10);
-    }
-    PERCEPTION = localStorage.getItem('Perception');
-    if (PERCEPTION === null) {
-        localStorage.setItem('Perception', 10);
-    }
-    ENDURANCE = localStorage.getItem('Endurance');
-    if (ENDURANCE === null) {
-        localStorage.setItem('Endurance', 10);
-    }
-    INTELLIGENCE = localStorage.getItem('Intelligence');
-    if (INTELLIGENCE === null) {
-        localStorage.setItem('Intelligence', 10);
-    }
-    AP = localStorage.getItem('Ap');
-    if (AP === null) {
-        localStorage.setItem('Ap', 0);
-    }
-    LEVEL = localStorage.getItem('Level');
-    if (LEVEL === null) {
-        localStorage.setItem('Level', 1);
-    } else if (parseInt(LEVEL) >= 120) {
-        ChangeColor();
-    }
+  const get = (key, defaultValue = DEFAULTS[key]) => {
+    const value = localStorage.getItem(key);
+    return value !== null ? value : defaultValue;
+  };
 
-    document.getElementById("name").textContent = localStorage.getItem('Name');
-    document.getElementById("class").textContent = localStorage.getItem('Class');
-    document.getElementById("rank").textContent = localStorage.getItem('Rank');
-    document.getElementById("hp").textContent = formatNumberWithSpaces(localStorage.getItem('Hp'));
-    document.getElementById("mp").textContent = formatNumberWithSpaces(localStorage.getItem('Mp'));
-    document.getElementById("level").textContent = formatNumberWithSpaces(localStorage.getItem('Level'));
-    document.getElementById("ap").textContent = formatNumberWithSpaces(localStorage.getItem('Ap'));
+  const set = (key, value) => {
+    localStorage.setItem(key, value);
+  };
 
-    document.getElementById("Force").querySelector("#number").textContent = formatNumberWithSpaces(localStorage.getItem('Force'));
-    document.getElementById("Agilité").querySelector("#number").textContent = formatNumberWithSpaces(localStorage.getItem('Agilité'));
-    document.getElementById("Perception").querySelector("#number").textContent = formatNumberWithSpaces(localStorage.getItem('Perception'));
-    document.getElementById("Endurance").querySelector("#number").textContent = formatNumberWithSpaces(localStorage.getItem('Endurance'));
-    document.getElementById("Intelligence").querySelector("#number").textContent = formatNumberWithSpaces(localStorage.getItem('Intelligence'));
+  const getState = () => ({
+    name: get("Name"),
+    job: get("Job"),
+    title: get("Title"),
+    class: get("Class"),
+    rank: get("Rank"),
+    hp: parseInt(get("Hp")),
+    mp: parseInt(get("Mp")),
+    maxHp: MAX_HP(parseInt(get("Level"))),
+    maxMp: MAX_MP(parseInt(get("Level"))),
+    level: parseInt(get("Level")),
+    ap: parseInt(get("Ap")),
+    stats: STATS.reduce((acc, stat) => {
+      acc[stat] = parseInt(get(stat));
+      return acc;
+    }, {}),
+  });
 
-    compteur = 0;
-    Array.from(document.getElementsByClassName("daily-button")).forEach(But => {
-        if (But.disabled) {
-            compteur++;
-        }
-    })
-    document.getElementById("fatigue").textContent = 25 * compteur;
-    if (compteur === 4) {
-        document.getElementById("reboot").disabled = true;
-    }
-}
+  const initializeDefaults = () => {
+    const oldStatNames = {
+      Force: "Strength",
+      Agilité: "Agility",
+      Endurance: "Vitality",
+      Perception: "Sense",
+    };
+    Object.entries(oldStatNames).forEach(([oldName, newName]) => {
+      const oldValue = localStorage.getItem(oldName);
+      if (oldValue && !localStorage.getItem(newName)) {
+        localStorage.setItem(newName, oldValue);
+        localStorage.removeItem(oldName);
+      }
+    });
 
-function handleClick(TYPE) {
+    Object.entries(DEFAULTS).forEach(([key, value]) => {
+      if (!localStorage.getItem(key)) set(key, value);
+    });
+
+    STATS.forEach((stat) => {
+      if (!localStorage.getItem(stat)) set(stat, DEFAULTS[stat]);
+    });
+  };
+
+  return {
+    get,
+    set,
+    getState,
+    initializeDefaults,
+    STATS,
+    QUESTS,
+    MAX_HP,
+    MAX_MP,
+  };
+})();
+
+const QuestManager = (() => {
+  const getLastClickDate = (quest) =>
+    localStorage.getItem(`LastClickDate${quest}`);
+
+  const setLastClickDate = (quest, date) =>
+    localStorage.setItem(`LastClickDate${quest}`, date);
+
+  const isCompleted = (quest) => {
     const today = new Date().toLocaleDateString();
-    localStorage.setItem(`PreLastClickDate${TYPE}`, localStorage.getItem(`LastClickDate${TYPE}`));
-    localStorage.setItem(`LastClickDate${TYPE}`, today);
-    alert(`${TYPE}: terminé pour aujourd'hui`);
-    disableButton(TYPE);
+    return getLastClickDate(quest) === today;
+  };
 
-    document.getElementById("fatigue").textContent = parseInt(document.getElementById("fatigue").textContent) + 25
-
-    compteur = 0;
-    Array.from(document.getElementsByClassName("daily-button")).forEach(But => {
-        if (But.disabled) {
-            compteur++;
-        }
-    })
-    if (compteur === 4) {
-        buttonlvlup = document.getElementById("pt-dispo");
-        buttonlvlup.disabled = false;
-        document.getElementById("ap").textContent = parseInt(localStorage.getItem("Ap")) + 3;
-        localStorage.setItem("Ap", parseInt(localStorage.getItem("Ap")) + 3)
-        document.getElementById("reboot").disabled = true;
-    }
-}
-
-function checkButtonStatus(TYPE) {
+  const complete = (quest) => {
     const today = new Date().toLocaleDateString();
-    const lastClickDate = localStorage.getItem(`LastClickDate${TYPE}`);
-    if (lastClickDate === today) {
-        disableButton(TYPE);
-    }
-}
+    localStorage.setItem(`PreLastClickDate${quest}`, getLastClickDate(quest));
+    setLastClickDate(quest, today);
+  };
 
-function disableButton(TYPE) {
-    const button = document.getElementById(`daily-button-${TYPE}`);
+  const getCompletedCount = () => {
+    return StateManager.QUESTS.filter(isCompleted).length;
+  };
+
+  const reset = () => {
+    StateManager.QUESTS.forEach((quest) => {
+      const prevDate = localStorage.getItem(`PreLastClickDate${quest}`);
+      if (prevDate) setLastClickDate(quest, prevDate);
+    });
+  };
+
+  return {
+    isCompleted,
+    complete,
+    getCompletedCount,
+    reset,
+    getLastClickDate,
+  };
+})();
+
+const LevelingManager = (() => {
+  const RANK_MILESTONES = [
+    { level: 15, rank: "D" },
+    { level: 30, rank: "C" },
+    { level: 60, rank: "B" },
+    { level: 120, rank: "NECROMANCIEN", class: "NECROMANCIEN" },
+    { level: 183, rank: "A" },
+    { level: 240, class: "MONARQUE DES OMBRES" },
+    { level: 365, rank: "S" },
+    { level: 1000, rank: "Nation" },
+  ];
+
+  const updateRankAndClass = (level) => {
+    RANK_MILESTONES.forEach(({ level: reqLevel, rank, class: className }) => {
+      if (level >= reqLevel) {
+        if (rank) StateManager.set("Rank", rank);
+        if (className) StateManager.set("Class", className);
+      }
+    });
+  };
+
+  const distributePoints = (points) => {
+    for (let i = 0; i < points; i++) {
+      const stat =
+        StateManager.STATS[
+          Math.floor(Math.random() * StateManager.STATS.length)
+        ];
+      const currentValue = parseInt(StateManager.get(stat));
+      StateManager.set(stat, currentValue + 1);
+    }
+  };
+
+  const levelUp = () => {
+    const currentLevel = parseInt(StateManager.get("Level"));
+    const newLevel = currentLevel + 1;
+
+    StateManager.set("Level", newLevel);
+    const ap = parseInt(StateManager.get("Ap"));
+    distributePoints(ap);
+
+    StateManager.set("Hp", 100 + (newLevel - 1) * 475);
+    StateManager.set("Mp", 10 + (newLevel - 1) * 330);
+    StateManager.set("Ap", 0);
+
+    updateRankAndClass(newLevel);
+
+    return newLevel;
+  };
+
+  const shouldBecomeViolet = () => {
+    const level = parseInt(StateManager.get("Level"));
+    return level >= 120 && level < 1000;
+  };
+
+  const shouldBecomeNation = () => parseInt(StateManager.get("Level")) >= 1000;
+
+  return {
+    levelUp,
+    shouldBecomeViolet,
+    shouldBecomeNation,
+    updateRankAndClass,
+  };
+})();
+
+const Utils = (() => {
+  const formatNumberWithSpaces = (num) => {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  };
+
+  const getTimeColor = () => {
+    const hours = new Date().getHours();
+    if (hours >= 0 && hours < 12) return "white";
+    if (hours >= 12 && hours < 16) return "#98ec6f";
+    if (hours >= 16 && hours < 20) return "yellow";
+    return "red";
+  };
+
+  return {
+    formatNumberWithSpaces,
+    getTimeColor,
+  };
+})();
+
+const UIManager = (() => {
+  const selectors = {
+    name: "#name",
+    job: "#job",
+    title: "#title",
+    class: "#class",
+    rank: "#rank",
+    hp: "#hp",
+    mp: "#mp",
+    hpBar: "#hp-bar",
+    mpBar: "#mp-bar",
+    level: "#level",
+    ap: "#ap",
+    fatigue: "#fatigue",
+    container2: "#container2",
+    dynamicText: "#dynamicText",
+  };
+
+  const updateCharacterInfo = (state) => {
+    const updates = {
+      [selectors.name]: state.name,
+      [selectors.job]: state.job,
+      [selectors.title]: state.title,
+      [selectors.class]: state.class,
+      [selectors.rank]: state.rank,
+    };
+
+    Object.entries(updates).forEach(([selector, text]) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = text;
+    });
+  };
+
+  const updateVitalStats = (state) => {
+    const hpEl = document.querySelector(selectors.hp);
+    if (hpEl) hpEl.textContent = Utils.formatNumberWithSpaces(state.hp);
+
+    const mpEl = document.querySelector(selectors.mp);
+    if (mpEl) mpEl.textContent = Utils.formatNumberWithSpaces(state.mp);
+
+    updateProgressBars(state);
+  };
+
+  const updateLevelAndAP = (state) => {
+    const levelEl = document.querySelector(selectors.level);
+    if (levelEl)
+      levelEl.textContent = Utils.formatNumberWithSpaces(state.level);
+
+    const apEl = document.querySelector(selectors.ap);
+    if (apEl) apEl.textContent = Utils.formatNumberWithSpaces(state.ap);
+  };
+
+  const updateProgressBars = (state) => {
+    const hpPercent = (state.hp / state.maxHp) * 100;
+    const mpPercent = (state.mp / state.maxMp) * 100;
+
+    const hpBar = document.querySelector(selectors.hpBar);
+    if (hpBar) {
+      hpBar.style.width = Math.max(0, Math.min(100, hpPercent)) + "%";
+    }
+
+    const mpBar = document.querySelector(selectors.mpBar);
+    if (mpBar) {
+      mpBar.style.width = Math.max(0, Math.min(100, mpPercent)) + "%";
+    }
+  };
+
+  const updateStats = (stats) => {
+    const statMapping = {
+      Strength: "strength-number",
+      Vitality: "vitality-number",
+      Agility: "agility-number",
+      Intelligence: "intelligence-number",
+      Sense: "sense-number",
+    };
+
+    StateManager.STATS.forEach((stat) => {
+      const selector = statMapping[stat];
+      if (selector) {
+        const el = document.querySelector(`#${selector}`);
+        if (el) el.textContent = Utils.formatNumberWithSpaces(stats[stat]);
+      }
+    });
+  };
+
+  const updateMainStatus = () => {
+    const state = StateManager.getState();
+    updateCharacterInfo(state);
+    updateVitalStats(state);
+    updateLevelAndAP(state);
+    updateStats(state.stats);
+  };
+
+  const updateQuestButton = (quest) => {
+    const button = document.querySelector(`#daily-button-${quest}`);
+    if (!button) return;
     button.disabled = true;
-    switch (TYPE) {
-        case "Course":
-            button.textContent = "[10/10min]";
-            break;
-        default:
-            button.textContent = "[100/100]";
-    }
-}
+    button.textContent = quest === "Course" ? "[10/10min]" : "[100/100]";
+  };
 
-function reboot() {
-    ["Pompes", "Abdos", "Squats", "Course"].forEach(element => {
-        const button = document.getElementById(`daily-button-${element}`);
-        button.disabled = false;
-        switch (element) {
-            case "Course":
-                button.textContent = "[0/10min]";
-                break;
-            default:
-                button.textContent = "[0/100]";
-        }
-        localStorage.setItem(`LastClickDate${element}`, localStorage.getItem(`PreLastClickDate${element}`));
-    })
-    document.getElementById("fatigue").textContent = 0;
-    buttonlvlup = document.getElementById("pt-dispo");
-    buttonlvlup.disabled = true;
-    document.getElementById("ap").textContent = 0;
-}
+  const resetQuestButtons = () => {
+    StateManager.QUESTS.forEach((quest) => {
+      const button = document.querySelector(`#daily-button-${quest}`);
+      if (!button) return;
+      button.disabled = false;
+      button.textContent = quest === "Course" ? "[0/10min]" : "[0/100]";
+    });
+  };
 
-function getRandomInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+  const checkQuestButtons = () => {
+    StateManager.QUESTS.forEach((quest) => {
+      if (QuestManager.isCompleted(quest)) {
+        updateQuestButton(quest);
+      }
+    });
+  };
 
-function formatNumberWithSpaces(x) {
-    return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
+  const updateFatigue = () => {
+    const completed = QuestManager.getCompletedCount();
+    const fatigueEl = document.querySelector(selectors.fatigue);
+    if (fatigueEl) fatigueEl.textContent = 25 * completed;
+  };
 
-function LevelUp() {
-    buttonlvlup = document.getElementById("pt-dispo");
-    buttonlvlup.disabled = true;
-    document.getElementById("ap").textContent = 0;
-    document.getElementById("fatigue").textContent = 0;
-    newLevel = parseInt(localStorage.getItem('Level')) + 1
-    document.getElementById("level").textContent = newLevel;
-    localStorage.setItem('Level', newLevel);
-    for (let i = 1; i <= localStorage.getItem('Ap'); i++) {
-        var randomNumber = getRandomInt(1, 5);
-        switch (randomNumber) {
-            case 1:
-                var nb = parseInt(document.getElementById("Force").querySelector("#number").textContent);
-                document.getElementById("Force").querySelector("#number").textContent = nb + 1;
-                localStorage.setItem("Force", nb + 1);
-                break;
-            case 2:
-                var nb = parseInt(document.getElementById("Endurance").querySelector("#number").textContent);
-                document.getElementById("Endurance").querySelector("#number").textContent = nb + 1;
-                localStorage.setItem("Endurance", nb + 1);
-                break;
-            case 3:
-                var nb = parseInt(document.getElementById("Agilité").querySelector("#number").textContent);
-                document.getElementById("Agilité").querySelector("#number").textContent = nb + 1;
-                localStorage.setItem("Agilité", nb + 1);
-                break;
-            case 4:
-                var nb = parseInt(document.getElementById("Intelligence").querySelector("#number").textContent);
-                document.getElementById("Intelligence").querySelector("#number").textContent = nb + 1;
-                localStorage.setItem("Intelligence", nb + 1);
-                break;
-            case 5:
-                var nb = parseInt(document.getElementById("Perception").querySelector("#number").textContent);
-                document.getElementById("Perception").querySelector("#number").textContent = nb + 1;
-                localStorage.setItem("Perception", nb + 1);
-                break;
+  const applyTheme = () => {
+    if (LevelingManager.shouldBecomeNation()) {
+      NationTheme.apply(StateManager.getState());
+    } else if (LevelingManager.shouldBecomeViolet()) {
+      VioletTheme.apply();
+    }
+  };
 
-        }
+  const updateTimeIndicator = () => {
+    const el = document.querySelector(selectors.dynamicText);
+    if (el) el.style.color = Utils.getTimeColor();
+  };
+
+  const init = () => {
+    StateManager.initializeDefaults();
+    updateMainStatus();
+    checkQuestButtons();
+    updateFatigue();
+    applyTheme();
+    updateTimeIndicator();
+  };
+
+  return {
+    init,
+    updateMainStatus,
+    updateFatigue,
+    updateQuestButton,
+    resetQuestButtons,
+    checkQuestButtons,
+    updateTimeIndicator,
+  };
+})();
+
+const EventHandlers = (() => {
+  const handleQuestComplete = (quest) => {
+    QuestManager.complete(quest);
+    alert(`${quest}: terminé pour aujourd'hui`);
+    UIManager.updateQuestButton(quest);
+    UIManager.updateFatigue();
+
+    if (QuestManager.getCompletedCount() === 4) {
+      StateManager.set("Ap", parseInt(StateManager.get("Ap")) + 3);
+      UIManager.updateMainStatus();
+    }
+  };
+
+  const handleLevelUp = () => {
+    LevelingManager.levelUp();
+    UIManager.updateMainStatus();
+    UIManager.updateFatigue();
+    UIManager.applyTheme();
+  };
+
+  const handlePointsDistribution = () => {
+    let ap = parseInt(StateManager.get("Ap")) || 0;
+
+    if (ap <= 0) {
+      alert("Vous n'avez pas de points disponibles!");
+      return;
     }
 
-    localStorage.setItem("Ap", 0)
-    localStorage.setItem('Hp', 100 + ((newLevel - 1) * 475));
-    document.getElementById("hp").textContent = formatNumberWithSpaces(100 + ((newLevel - 1) * 475));
-    localStorage.setItem('Mp', 10 + ((newLevel - 1) * 330));
-    document.getElementById("mp").textContent = formatNumberWithSpaces(10 + ((newLevel - 1) * 330));
+    const statToIncrease = prompt(
+      "Quelle stat voulez-vous augmenter?\n\nOptions: Strength, Vitality, Agility, Intelligence, Sense",
+      "Strength",
+    );
 
-    if (newLevel >= 15) {
-        localStorage.setItem('Rank', "D");
-        document.getElementById("rank").textContent = "D";
+    if (!statToIncrease || !StateManager.STATS.includes(statToIncrease)) {
+      alert("Stat invalide!");
+      return;
     }
-    if (newLevel >= 30) {
-        localStorage.setItem('Rank', "C");
-        document.getElementById("rank").textContent = "C";
-    }
-    if (newLevel >= 60) {
-        localStorage.setItem('Rank', "B");
-        document.getElementById("rank").textContent = "B";
-    }
-    if (newLevel >= 120) {
-        localStorage.setItem('Class', "NECROMANCIEN");
-        document.getElementById("class").textContent = "NECROMANCIEN";
-        ChangeColor();
-    }
-    if (newLevel >= 183) {
-        localStorage.setItem('Rank', "A");
-        document.getElementById("rank").textContent = "A";
-    }
-    if (newLevel >= 240) {
-        localStorage.setItem('Class', "MONARQUE DES OMBRES");
-        document.getElementById("class").textContent = "MONARQUE DES OMBRES";
-    }
-    if (newLevel >= 365) {
-        localStorage.setItem('Rank', "S");
-        document.getElementById("rank").textContent = "S";
-    }
-    if (newLevel >= 1000) {
-        localStorage.setItem('Rank', "Nation");
-        document.getElementById("rank").textContent = "Nation";
-    }
-}
 
-function updateTextColor() {
-    const now = new Date();
-    const hours = now.getHours();
-    const textElement = document.getElementById('dynamicText');
+    const currentValue = parseInt(StateManager.get(statToIncrease));
+    StateManager.set(statToIncrease, currentValue + 1);
+    StateManager.set("Ap", ap - 1);
+    UIManager.updateMainStatus();
+    alert(`${statToIncrease} augmenté de 1! Points restants: ${ap - 1}`);
+  };
 
-    if (hours >= 0 && hours < 12) {
-        textElement.style.color = 'white';
-    } else if (hours >= 12 && hours < 16) {
-        textElement.style.color = '#98ec6f';
-    } else if (hours >= 16 && hours < 20) {
-        textElement.style.color = 'yellow';
+  const handleRebootModalToggle = (show) => {
+    const modal = document.getElementById("reboot-modal");
+    if (!modal) return;
+    if (show) {
+      modal.classList.remove("hidden");
     } else {
-        textElement.style.color = 'red';
+      modal.classList.add("hidden");
     }
-}
+  };
 
-buttonlvlup = document.getElementById("pt-dispo");
-buttonlvlup.disabled = true;
-// Update the text color when the page loads
-updateTextColor();
-// Optionally, update the text color every hour
-setInterval(updateTextColor, 3600000);
+  const handleReboot = () => {
+    QuestManager.reset();
+    UIManager.resetQuestButtons();
+    UIManager.updateFatigue();
+  };
+
+  return {
+    handleQuestComplete,
+    handleLevelUp,
+    handlePointsDistribution,
+    handleRebootModalToggle,
+    handleReboot,
+  };
+})();
+
+window.handleQuestClick = (quest) => EventHandlers.handleQuestComplete(quest);
+window.handleLevelUp = () => EventHandlers.handleLevelUp();
+window.handlePointsClick = () => EventHandlers.handlePointsDistribution();
+window.openRebootModal = () => EventHandlers.handleRebootModalToggle(true);
+window.closeRebootModal = () => EventHandlers.handleRebootModalToggle(false);
+window.confirmReboot = () => {
+  EventHandlers.handleReboot();
+  EventHandlers.handleRebootModalToggle(false);
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  UIManager.init();
+  setInterval(UIManager.updateTimeIndicator, 3600000);
+});

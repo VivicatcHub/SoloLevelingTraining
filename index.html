@@ -1,100 +1,281 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Solo Leveling Training</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel='stylesheet'
-        href='https://cdn-uicons.flaticon.com/2.4.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
-</head>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="violet-theme/violet-style.css" />
+    <link rel="stylesheet" href="nation-theme/nation-style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn-uicons.flaticon.com/2.4.0/uicons-regular-rounded/css/uicons-regular-rounded.css"
+    />
+  </head>
 
-<body>
-    <div class="titre">
-        <h1>Solo Leveling Training</h1>
-        <button id="reboot" onclick="reboot()"><span>REBOOT</span></button>
-    </div>
-    <div class="bleu">
-        <div class="container">
-            <div class="top-left"></div>
-            <div class="top-right"></div>
-            <div class="bottom-left"></div>
-            <div class="bottom-right"></div>
-            <div class="Missions">
-                <div class="Head">
-                    <div class="Boo"><img src="boo.png"></div>
-                    <div class="Box1"><i class="fi fi-rr-exclamation"></i> INFORMATIONS SUR LA QUÊTE</div>
-                    <div class="Box2">- X</div>
-                    <div class="Box3">QUÊTE QUOTIDIENNE : ENTRAÎNEMENT POUR<br>DEVENIR UN GRAND GUERRIER</div>
-                </div>
-                <div class="MID">
-                    <div class="Box4">OBJECTIFS</div>
-                    <div class="Box5">- POMPES<br>- ABDOS<br>- SQUATS<br>- COURSE</div>
-                    <div class="Box6"><button class="daily-button" id="daily-button-Pompes"
-                            onclick="handleClick('Pompes')">[0/100]</button><br><button class="daily-button"
-                            id="daily-button-Abdos" onclick="handleClick('Abdos')">[0/100]</button><br><button
-                            class="daily-button" id="daily-button-Squats"
-                            onclick="handleClick('Squats')">[0/100]</button><br><button class="daily-button"
-                            id="daily-button-Course" onclick="handleClick('Course')">[0/10min]</button></div>
-                </div>
-                <div class="Body">
-                    <div class="Box7">
-                        <span style="color: red;">ATTENTION !</span> SI LE PROGRAMME N'EST PAS<br>RESPECTÉ, VOUS
-                        RECEVREZ
-                        UNE SANCTION
-                    </div>
-                    <div class="Box8" id="dynamicText"><i class="fi fi-rr-stopwatch"></i>
-                    </div>
-                </div>
-            </div>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <h1>Solo Leveling Training</h1>
+      <button
+        id="settings-btn"
+        class="settings-btn"
+        onclick="window.openRebootModal()"
+      >
+        <i class="fi fi-rr-settings"></i>
+      </button>
+    </header>
+
+    <!-- Reboot Modal -->
+    <div id="reboot-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-title">REBOOT</span>
         </div>
-        <div class="container" id="container2">
-            <div class="top-left"></div>
-            <div class="top-right"></div>
-            <div class="bottom-left"></div>
-            <div class="bottom-right"></div>
-            <div class="MissionsInv">
-                <div class="HeadInv">
-                    <div class="Box2">- X</div>
-                    <div class="Box1">STATUT</div>
-                    <div class="Boo"><img src="boo.png"></div>
-                </div>
-                <div class="MIDInv">
-                    <div class="Box12">
-                        <span id="Nom">NOM : <span id="name">SUNG JIN WOO</span> <button onclick="ModifNom()"><i
-                                    class="fi fi-rr-settings" style="font-size: x-small"></i></button></span><br>
-                        <span id="Classe">CLASSE : <span id="class">AUCUN</span></span><br>
-                        <span id="Rang">RANG : <span id="rank">E</span></span><br>
-                        <span id="HP">HP : <span id="hp">100</span></span><br>
-                        <hr>
-                        <span id="MP">MP : <span id="mp">10</span></span>
-                    </div>
-                    <div class="Box13">
-                        <span id="Niveau">NIVEAU : <span id="level">1</span></span><br>
-                        <span id="Fatigue">FATIGUE : <span id="fatigue">0</span></span>
-                    </div>
-                </div>
-                <div class="BodyInv">
-                    <div class="Box9">
-                        <button id="pt-dispo" onclick="LevelUp()">POINTS DISPONIBLES : <span id="ap">0</span></button>
-                    </div>
-                    <div class="Box1011">
-                        <div class="Box10">
-                            <span id="Force">FORCE : <span id="number">16</span></span><br>
-                            <span id="Agilité">AGILITÉ : <span id="number">10</span></span><br>
-                            <span id="Perception">PERCEPTION : <span id="number">10</span></span>
-                        </div>
-                        <div class="Box11">
-                            <span id="Endurance">ENDURANCE : <span id="number">10</span></span><br>
-                            <span id="Intelligence">INTELLIGENCE : <span id="number">10</span></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="modal-body">
+          <p>Êtes-vous sûr de vouloir redémarrer ?</p>
+          <p class="modal-warning">
+            Cette action réinitialisera votre progression.
+          </p>
         </div>
+        <div class="modal-footer">
+          <button
+            class="modal-btn cancel-btn"
+            onclick="window.closeRebootModal()"
+          >
+            ANNULER
+          </button>
+          <button
+            class="modal-btn confirm-btn"
+            onclick="window.confirmReboot()"
+          >
+            CONFIRMER
+          </button>
+        </div>
+      </div>
     </div>
+
+    <!-- Main Container -->
+    <main class="main-container">
+      <!-- Quests Panel -->
+      <div class="panel quest-panel">
+        <div class="panel-corner top-left"></div>
+        <div class="panel-corner top-right"></div>
+        <div class="panel-corner bottom-left"></div>
+        <div class="panel-corner bottom-right"></div>
+
+        <div class="missions-grid">
+          <!-- Top Bar with Corners and Header Controls -->
+          <div class="missions-top-bar">
+            <span class="header-close">—</span>
+            <span class="header-close">X</span>
+          </div>
+
+          <!-- Boo Image -->
+          <div class="missions-boo">
+            <img src="assets/boo.png" alt="Boo" />
+          </div>
+
+          <!-- Blue Separator Bar 1 -->
+          <div class="blue-bar"></div>
+
+          <!-- Title Section -->
+          <div class="missions-title-section">
+            <i class="fi fi-rr-exclamation"></i>
+            <span>INFORMATIONS SUR LA QUÊTE</span>
+          </div>
+
+          <!-- Blue Separator Bar 2 -->
+          <div class="blue-bar"></div>
+
+          <!-- Quest Description -->
+          <div class="quest-description">
+            QUÊTE QUOTIDIENNE : ENTRAÎNEMENT POUR DEVENIR UN GRAND GUERRIER
+          </div>
+
+          <!-- Objectives Title -->
+          <div class="objectives-title">OBJECTIFS</div>
+
+          <!-- Objectives List -->
+          <div class="objectives-list">
+            <div class="quest-item">
+              <span class="quest-name">- POMPES</span>
+              <button
+                class="quest-score"
+                id="daily-button-Pompes"
+                onclick="window.handleQuestClick('Pompes')"
+              >
+                [0/100]
+              </button>
+            </div>
+            <div class="quest-item">
+              <span class="quest-name">- ABDOS</span>
+              <button
+                class="quest-score"
+                id="daily-button-Abdos"
+                onclick="window.handleQuestClick('Abdos')"
+              >
+                [0/100]
+              </button>
+            </div>
+            <div class="quest-item">
+              <span class="quest-name">- SQUATS</span>
+              <button
+                class="quest-score"
+                id="daily-button-Squats"
+                onclick="window.handleQuestClick('Squats')"
+              >
+                [0/100]
+              </button>
+            </div>
+            <div class="quest-item">
+              <span class="quest-name">- COURSE</span>
+              <button
+                class="quest-score"
+                id="daily-button-Course"
+                onclick="window.handleQuestClick('Course')"
+              >
+                [0/10min]
+              </button>
+            </div>
+          </div>
+
+          <!-- Warning Section -->
+          <div class="warning-section">
+            <span style="color: #ff3333; font-weight: bold">ATTENTION !</span>
+            SI LE PROGRAMME N'EST PAS RESPECTÉ, VOUS RECEVREZ UNE SANCTION
+          </div>
+
+          <!-- Time Indicator -->
+          <div class="time-indicator-section">
+            <i class="fi fi-rr-stopwatch" id="dynamicText"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Panel -->
+      <div class="panel status-panel" id="container2">
+        <div class="panel-corner top-left"></div>
+        <div class="panel-corner top-right"></div>
+        <div class="panel-corner bottom-left"></div>
+        <div class="panel-corner bottom-right"></div>
+
+        <div class="status-grid">
+          <!-- Top Bar with Corners and Header Controls -->
+          <div class="missions-top-bar">
+            <span class="header-close">—</span>
+            <span class="header-close">X</span>
+          </div>
+
+          <!-- Boo Image -->
+          <div class="missions-boo">
+            <img src="assets/boo.png" alt="Boo" />
+          </div>
+
+          <!-- Blue Separator Bar 1 -->
+          <div class="blue-bar"></div>
+
+          <!-- Title Section -->
+          <div class="missions-title-section">
+            <i class="fi fi-rr-exclamation"></i>
+            <span>STATUS</span>
+          </div>
+
+          <!-- Body -->
+          <div class="status-body">
+            <!-- Hidden ID for rank used by JS -->
+            <span id="rank" style="display: none"></span>
+
+            <!-- Character Info Section with Level/Fatigue -->
+            <div class="character-info">
+              <div class="character-left">
+                <div class="char-line">
+                  <span
+                    >NAME: <span id="name">SUNG JIN-WOO</span>
+                    <button class="edit-btn" onclick="window.editName()">
+                      <i class="fi fi-rr-settings"></i></button
+                  ></span>
+                </div>
+                <div class="char-line">
+                  <span>JOB: <span id="job">NONE</span></span>
+                </div>
+                <div class="char-line">
+                  <span>TITLE: <span id="title">NONE</span></span>
+                </div>
+              </div>
+              <div class="character-right">
+                <div class="char-line">
+                  <span>LEVEL: <span id="level">1</span></span>
+                </div>
+                <div class="char-line">
+                  <span>FATIGUE: <span id="fatigue">0</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- HP Section with Progress Bar -->
+            <div class="hp-section">
+              <div class="hp-label">HP: <span id="hp">100</span></div>
+              <div class="progress-bar-thin">
+                <div class="progress-fill hp-fill" id="hp-bar"></div>
+              </div>
+            </div>
+
+            <!-- MP Section with Progress Bar -->
+            <div class="mp-section">
+              <div class="mp-label">MP: <span id="mp">10</span></div>
+              <div class="progress-bar-thin">
+                <div class="progress-fill mp-fill" id="mp-bar"></div>
+              </div>
+            </div>
+
+            <!-- Blue Separator Bar -->
+            <div class="blue-bar"><span class="bar-diamond">◆</span></div>
+            <div class="stats-section">
+              <div class="stats-left">
+                <div class="stat-line">
+                  <span>STRENGTH: <span id="strength-number">16</span></span>
+                </div>
+                <div class="stat-line">
+                  <span>AGILITY: <span id="agility-number">10</span></span>
+                </div>
+              </div>
+              <div class="stats-right">
+                <div class="stat-line">
+                  <span>VITALITY: <span id="vitality-number">10</span></span>
+                </div>
+                <div class="stat-line">
+                  <span
+                    >INTELLIGENCE:
+                    <span id="intelligence-number">10</span></span
+                  >
+                </div>
+                <div class="stat-line">
+                  <span>SENSE: <span id="sense-number">10</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Blue Separator Bar -->
+            <div class="blue-bar"><span class="bar-diamond">◆</span></div>
+
+            <!-- Available Points -->
+            <div class="points-section">
+              <span
+                class="remaining-points"
+                onclick="window.handlePointsClick()"
+                style="cursor: pointer"
+              >
+                REMAINING POINTS: <span id="ap">0</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
     <script src="script.js"></script>
-</body>
-
+    <script src="violet-theme/violet-theme.js"></script>
+    <script src="nation-theme/nation-theme.js"></script>
+  </body>
 </html>
