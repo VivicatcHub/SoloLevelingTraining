@@ -53,27 +53,55 @@ Complétez toutes les missions pour gagner :
 
 **Quest Panel**
 
-| Inspiration                                | Réalisation                              |
-| ------------------------------------------ | ---------------------------------------- |
-| ![Quest Example](assets/quest_example.jpg) | ![Quest Screen](assets/quest_screen.png) |
+<table>
+  <tr>
+    <th>Inspiration</th>
+    <th>Réalisation</th>
+  </tr>
+  <tr>
+    <td><img src="assets/quest_example.jpg" height="250px" /></td>
+    <td><img src="assets/quest_screen.png" height="250px" /></td>
+  </tr>
+</table>
 
 **Status Panel**
 
-| Inspiration                                   | Réalisation                                |
-| --------------------------------------------- | ------------------------------------------ |
-| ![Status Example](assets/status_example.jpeg) | ![Status Screen](assets/status_screen.png) |
+<table>
+  <tr>
+    <th>Inspiration</th>
+    <th>Réalisation</th>
+  </tr>
+  <tr>
+    <td><img src="assets/status_example.jpeg" height="250px" /></td>
+    <td><img src="assets/status_screen.png" height="250px" /></td>
+  </tr>
+</table>
 
 ### Mode Violet (Niveau 120-999)
 
-| Réalisation                                |
-| ------------------------------------------ |
-| ![Violet Screen](assets/purple_screen.png) |
+<table>
+  <tr>
+    <th>Inspiration</th>
+    <th>Réalisation</th>
+  </tr>
+  <tr>
+    <td><img src="assets/violet_example.jpg" height="250px" /></td>
+    <td><img src="assets/purple_screen.png" height="250px" /></td>
+  </tr>
+</table>
 
 ### Mode Or / Nation (Niveau 1000+)
 
-| Inspiration                              | Réalisation                            |
-| ---------------------------------------- | -------------------------------------- |
-| ![Gold Example](assets/gold_example.jpg) | ![Gold Screen](assets/gold_screen.png) |
+<table>
+  <tr>
+    <th>Inspiration</th>
+    <th>Réalisation</th>
+  </tr>
+  <tr>
+    <td><img src="assets/gold_example.jpg" height="250px" /></td>
+    <td><img src="assets/gold_screen.png" height="250px" /></td>
+  </tr>
+</table>
 
 ---
 
