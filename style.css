@@ -221,6 +221,60 @@ body {
   border-color: #ff6666;
 }
 
+.modal-input {
+  width: 100%;
+  padding: var(--space-md);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  color: #ffffff;
+  background-color: var(--color-primary-light);
+  border: var(--border-active);
+  outline: none;
+}
+
+.modal-input:focus {
+  border-color: var(--color-text-secondary);
+}
+
+.stat-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.stat-picker-btn {
+  width: 100%;
+  padding: var(--space-md);
+  text-align: left;
+  white-space: pre;
+}
+
+/* ==================== SYSTEM NOTIFICATION ==================== */
+.system-toast {
+  position: fixed;
+  top: 90px;
+  left: 50%;
+  transform: translate(-50%, -20px);
+  padding: var(--space-md) var(--space-2xl);
+  background-color: var(--color-primary);
+  border: var(--border-active);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+  font-weight: bold;
+  letter-spacing: 1px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+  z-index: 1100;
+}
+
+.system-toast.visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
 /* ==================== BUTTONS ==================== */
 button {
   background-color: var(--color-primary);

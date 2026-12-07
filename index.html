@@ -35,7 +35,8 @@
         <div class="modal-body">
           <p>Êtes-vous sûr de vouloir redémarrer ?</p>
           <p class="modal-warning">
-            Cette action réinitialisera votre progression.
+            Les quêtes du jour seront décochées. Le niveau et les points déjà
+            gagnés aujourd'hui sont conservés.
           </p>
         </div>
         <div class="modal-footer">
@@ -54,6 +55,20 @@
         </div>
       </div>
     </div>
+
+    <!-- System Modal (level up, points, name) -->
+    <div id="system-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-title" id="system-modal-title"></span>
+        </div>
+        <div class="modal-body" id="system-modal-body"></div>
+        <div class="modal-footer" id="system-modal-footer"></div>
+      </div>
+    </div>
+
+    <!-- System Notification -->
+    <div id="system-toast" class="system-toast" role="status"></div>
 
     <!-- Main Container -->
     <main class="main-container">
@@ -97,48 +112,7 @@
           <div class="objectives-title">OBJECTIFS</div>
 
           <!-- Objectives List -->
-          <div class="objectives-list">
-            <div class="quest-item">
-              <span class="quest-name">- POMPES</span>
-              <button
-                class="quest-score"
-                id="daily-button-Pompes"
-                onclick="window.handleQuestClick('Pompes')"
-              >
-                [0/100]
-              </button>
-            </div>
-            <div class="quest-item">
-              <span class="quest-name">- ABDOS</span>
-              <button
-                class="quest-score"
-                id="daily-button-Abdos"
-                onclick="window.handleQuestClick('Abdos')"
-              >
-                [0/100]
-              </button>
-            </div>
-            <div class="quest-item">
-              <span class="quest-name">- SQUATS</span>
-              <button
-                class="quest-score"
-                id="daily-button-Squats"
-                onclick="window.handleQuestClick('Squats')"
-              >
-                [0/100]
-              </button>
-            </div>
-            <div class="quest-item">
-              <span class="quest-name">- COURSE</span>
-              <button
-                class="quest-score"
-                id="daily-button-Course"
-                onclick="window.handleQuestClick('Course')"
-              >
-                [0/10min]
-              </button>
-            </div>
-          </div>
+          <div class="objectives-list"><!-- Rendered by QuestView (script.js) --></div>
 
           <!-- Warning Section -->
           <div class="warning-section">
@@ -183,9 +157,6 @@
 
           <!-- Body -->
           <div class="status-body">
-            <!-- Hidden ID for rank used by JS -->
-            <span id="rank" style="display: none"></span>
-
             <!-- Character Info Section with Level/Fatigue -->
             <div class="character-info">
               <div class="character-left">

@@ -1,6 +1,7 @@
 // ==================== NATION MODE THEME ====================
 const NationTheme = (() => {
-  const buildStatusPanelHTML = (state) => {
+  // Values are left empty here and filled with textContent by UIManager.
+  const buildStatusPanelHTML = () => {
     return `
       <div class="nation-content">
         <!-- STATUS Header -->
@@ -9,21 +10,21 @@ const NationTheme = (() => {
         <!-- NAME and LEVEL line -->
         <div class="nation-line">
           <div class="nation-label">NAME:</div>
-          <div class="nation-value" id="name">${state.name}</div>
+          <div class="nation-value" id="name"></div>
           <div class="nation-label nation-lv">LV:</div>
-          <div class="nation-value" id="level">${Utils.formatNumberWithSpaces(state.level)}</div>
+          <div class="nation-value" id="level"></div>
         </div>
         
         <!-- CLASS -->
         <div class="nation-line">
           <div class="nation-label">CLASS:</div>
-          <div class="nation-value" id="class">${state.class}</div>
+          <div class="nation-value" id="class"></div>
         </div>
         
         <!-- TITLE -->
         <div class="nation-line">
           <div class="nation-label">TITLE:</div>
-          <div class="nation-value" id="title">${state.title}</div>
+          <div class="nation-value" id="title"></div>
         </div>
         
         <!-- Separator Bar -->
@@ -32,15 +33,15 @@ const NationTheme = (() => {
         <!-- HP and MP line -->
         <div class="nation-line">
           <div class="nation-label">HP:</div>
-          <div class="nation-value" id="hp">${Utils.formatNumberWithSpaces(state.hp)}</div>
+          <div class="nation-value" id="hp"></div>
           <div class="nation-label nation-mp">MP:</div>
-          <div class="nation-value" id="mp">${Utils.formatNumberWithSpaces(state.mp)}</div>
+          <div class="nation-value" id="mp"></div>
         </div>
         
         <!-- FATIGUE -->
         <div class="nation-line">
           <div class="nation-label">FATIGUE:</div>
-          <div class="nation-value" id="fatigue">${25 * QuestManager.getCompletedCount()}</div>
+          <div class="nation-value" id="fatigue"></div>
         </div>
         
         <!-- Separator Bar -->
@@ -52,13 +53,13 @@ const NationTheme = (() => {
             <div class="nation-stat-column">
               <div class="nation-stat-line">
                 <span class="nation-label">STRENGTH:</span>
-                <span class="nation-value" id="strength-number">${Utils.formatNumberWithSpaces(state.stats.Strength)}</span>
+                <span class="nation-value" id="strength-number"></span>
               </div>
             </div>
             <div class="nation-stat-column">
               <div class="nation-stat-line">
                 <span class="nation-label">VITALITY:</span>
-                <span class="nation-value" id="vitality-number">${Utils.formatNumberWithSpaces(state.stats.Vitality)}</span>
+                <span class="nation-value" id="vitality-number"></span>
               </div>
             </div>
           </div>
@@ -67,13 +68,13 @@ const NationTheme = (() => {
             <div class="nation-stat-column">
               <div class="nation-stat-line">
                 <span class="nation-label">AGILITY:</span>
-                <span class="nation-value" id="agility-number">${Utils.formatNumberWithSpaces(state.stats.Agility)}</span>
+                <span class="nation-value" id="agility-number"></span>
               </div>
             </div>
             <div class="nation-stat-column">
               <div class="nation-stat-line">
                 <span class="nation-label">INTELLIGENCE:</span>
-                <span class="nation-value" id="intelligence-number">${Utils.formatNumberWithSpaces(state.stats.Intelligence)}</span>
+                <span class="nation-value" id="intelligence-number"></span>
               </div>
             </div>
           </div>
@@ -82,13 +83,13 @@ const NationTheme = (() => {
             <div class="nation-stat-column">
               <div class="nation-stat-line">
                 <span class="nation-label">SENSE:</span>
-                <span class="nation-value" id="sense-number">${Utils.formatNumberWithSpaces(state.stats.Sense)}</span>
+                <span class="nation-value" id="sense-number"></span>
               </div>
             </div>
             <div class="nation-stat-column">
               <div class="nation-stat-line nation-ap-line">
                 <span class="nation-label">AP:</span>
-                <span class="nation-value nation-ap-value" id="ap" onclick="window.handlePointsClick()" style="cursor: pointer;">${Utils.formatNumberWithSpaces(state.ap)}</span>
+                <span class="nation-value nation-ap-value" id="ap" onclick="window.handlePointsClick()" style="cursor: pointer;"></span>
               </div>
             </div>
           </div>
@@ -109,25 +110,8 @@ const NationTheme = (() => {
         <!-- Separator Bar -->
         <div class="nation-quest-bar"></div>
         
-        <!-- Quests (no boxes) -->
-        <div class="nation-quests-list">
-          <div class="nation-quest-item">
-            <span class="nation-quest-name">- POMPES</span>
-            <button class="nation-quest-btn" id="daily-button-Pompes" onclick="window.handleQuestClick('Pompes')">[0/100]</button>
-          </div>
-          <div class="nation-quest-item">
-            <span class="nation-quest-name">- ABDOS</span>
-            <button class="nation-quest-btn" id="daily-button-Abdos" onclick="window.handleQuestClick('Abdos')">[0/100]</button>
-          </div>
-          <div class="nation-quest-item">
-            <span class="nation-quest-name">- SQUATS</span>
-            <button class="nation-quest-btn" id="daily-button-Squats" onclick="window.handleQuestClick('Squats')">[0/100]</button>
-          </div>
-          <div class="nation-quest-item">
-            <span class="nation-quest-name">- COURSE</span>
-            <button class="nation-quest-btn" id="daily-button-Course" onclick="window.handleQuestClick('Course')">[0/10min]</button>
-          </div>
-        </div>
+        <!-- Quests (no boxes), rendered by QuestView -->
+        <div class="nation-quests-list"></div>
         
         <!-- Separator Bar -->
         <div class="nation-quest-bar"></div>
@@ -145,7 +129,7 @@ const NationTheme = (() => {
     const container = document.querySelector("#container2");
     if (container) {
       container.classList.add("nation-mode");
-      container.classList.remove("panel", "violet-mode", "gold-mode");
+      container.classList.remove("panel", "violet-mode");
     }
   };
 
@@ -169,10 +153,10 @@ const NationTheme = (() => {
     }
   };
 
-  const updateStatusPanel = (state) => {
+  const updateStatusPanel = () => {
     const container = document.querySelector("#container2");
     if (container) {
-      container.innerHTML = buildStatusPanelHTML(state);
+      container.innerHTML = buildStatusPanelHTML();
     }
   };
 
@@ -182,17 +166,21 @@ const NationTheme = (() => {
       const missionsGrid = questPanel.querySelector(".missions-grid");
       if (missionsGrid) {
         missionsGrid.innerHTML = buildQuestPanelHTML();
+        QuestView.renderItems(missionsGrid.querySelector(".nation-quests-list"), {
+          itemClass: "nation-quest-item",
+          nameClass: "nation-quest-name",
+          buttonClass: "nation-quest-btn",
+        });
       }
     }
   };
 
-  const apply = (state) => {
+  const apply = () => {
     applyStatusPanelStyling();
     applyQuestPanelStyling();
     applyHeaderStyling();
-    updateStatusPanel(state);
+    updateStatusPanel();
     updateQuestPanel();
-    UIManager.checkQuestButtons();
   };
 
   return {

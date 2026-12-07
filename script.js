@@ -4,7 +4,6 @@ const StateManager = (() => {
     Job: "NONE",
     Title: "NONE",
     Class: "AUCUN",
-    Rank: "E",
     Hp: 100,
     Mp: 10,
     Strength: 16,
@@ -19,6 +18,9 @@ const StateManager = (() => {
   const STATS = ["Strength", "Vitality", "Agility", "Intelligence", "Sense"];
   const QUESTS = ["Pompes", "Abdos", "Squats", "Course"];
 
+  const AP_PER_LEVEL = 3;
+  const NAME_MAX_LENGTH = 24;
+
   const MAX_HP = (level) => 100 + (level - 1) * 475;
   const MAX_MP = (level) => 10 + (level - 1) * 330;
 
@@ -26,6 +28,8 @@ const StateManager = (() => {
     const value = localStorage.getItem(key);
     return value !== null ? value : defaultValue;
   };
+
+  const getInt = (key) => parseInt(get(key), 10) || 0;
 
   const set = (key, value) => {
     localStorage.setItem(key, value);
@@ -36,15 +40,14 @@ const StateManager = (() => {
     job: get("Job"),
     title: get("Title"),
     class: get("Class"),
-    rank: get("Rank"),
-    hp: parseInt(get("Hp")),
-    mp: parseInt(get("Mp")),
-    maxHp: MAX_HP(parseInt(get("Level"))),
-    maxMp: MAX_MP(parseInt(get("Level"))),
-    level: parseInt(get("Level")),
-    ap: parseInt(get("Ap")),
+    hp: getInt("Hp"),
+    mp: getInt("Mp"),
+    maxHp: MAX_HP(getInt("Level")),
+    maxMp: MAX_MP(getInt("Level")),
+    level: getInt("Level"),
+    ap: getInt("Ap"),
     stats: STATS.reduce((acc, stat) => {
-      acc[stat] = parseInt(get(stat));
+      acc[stat] = getInt(stat);
       return acc;
     }, {}),
   });
@@ -64,53 +67,67 @@ const StateManager = (() => {
       }
     });
 
+    // "Rank" was stored by older versions but never displayed.
+    localStorage.removeItem("Rank");
+
     Object.entries(DEFAULTS).forEach(([key, value]) => {
       if (!localStorage.getItem(key)) set(key, value);
-    });
-
-    STATS.forEach((stat) => {
-      if (!localStorage.getItem(stat)) set(stat, DEFAULTS[stat]);
     });
   };
 
   return {
     get,
+    getInt,
     set,
     getState,
     initializeDefaults,
     STATS,
     QUESTS,
+    AP_PER_LEVEL,
+    NAME_MAX_LENGTH,
     MAX_HP,
     MAX_MP,
   };
 })();
 
 const QuestManager = (() => {
+  const today = () => new Date().toLocaleDateString();
+
   const getLastClickDate = (quest) =>
     localStorage.getItem(`LastClickDate${quest}`);
 
-  const setLastClickDate = (quest, date) =>
-    localStorage.setItem(`LastClickDate${quest}`, date);
-
-  const isCompleted = (quest) => {
-    const today = new Date().toLocaleDateString();
-    return getLastClickDate(quest) === today;
-  };
+  const isCompleted = (quest) => getLastClickDate(quest) === today();
 
   const complete = (quest) => {
-    const today = new Date().toLocaleDateString();
-    localStorage.setItem(`PreLastClickDate${quest}`, getLastClickDate(quest));
-    setLastClickDate(quest, today);
+    const previous = getLastClickDate(quest);
+    if (previous) {
+      localStorage.setItem(`PreLastClickDate${quest}`, previous);
+    } else {
+      localStorage.removeItem(`PreLastClickDate${quest}`);
+    }
+    localStorage.setItem(`LastClickDate${quest}`, today());
   };
 
-  const getCompletedCount = () => {
-    return StateManager.QUESTS.filter(isCompleted).length;
-  };
+  const getCompletedCount = () => StateManager.QUESTS.filter(isCompleted).length;
+
+  const areAllCompleted = () =>
+    getCompletedCount() === StateManager.QUESTS.length;
+
+  // The daily reward can only be claimed once per day, even after a REBOOT.
+  const isRewardClaimedToday = () =>
+    localStorage.getItem("LastRewardDate") === today();
+
+  const claimReward = () => localStorage.setItem("LastRewardDate", today());
 
   const reset = () => {
     StateManager.QUESTS.forEach((quest) => {
+      if (!isCompleted(quest)) return;
       const prevDate = localStorage.getItem(`PreLastClickDate${quest}`);
-      if (prevDate) setLastClickDate(quest, prevDate);
+      if (prevDate) {
+        localStorage.setItem(`LastClickDate${quest}`, prevDate);
+      } else {
+        localStorage.removeItem(`LastClickDate${quest}`);
+      }
     });
   };
 
@@ -118,77 +135,57 @@ const QuestManager = (() => {
     isCompleted,
     complete,
     getCompletedCount,
+    areAllCompleted,
+    isRewardClaimedToday,
+    claimReward,
     reset,
-    getLastClickDate,
   };
 })();
 
 const LevelingManager = (() => {
-  const RANK_MILESTONES = [
-    { level: 15, rank: "D" },
-    { level: 30, rank: "C" },
-    { level: 60, rank: "B" },
-    { level: 120, rank: "NECROMANCIEN", class: "NECROMANCIEN" },
-    { level: 183, rank: "A" },
+  const CLASS_MILESTONES = [
+    { level: 120, class: "NECROMANCIEN" },
     { level: 240, class: "MONARQUE DES OMBRES" },
-    { level: 365, rank: "S" },
-    { level: 1000, rank: "Nation" },
   ];
 
-  const updateRankAndClass = (level) => {
-    RANK_MILESTONES.forEach(({ level: reqLevel, rank, class: className }) => {
-      if (level >= reqLevel) {
-        if (rank) StateManager.set("Rank", rank);
-        if (className) StateManager.set("Class", className);
-      }
+  const updateClass = (level) => {
+    CLASS_MILESTONES.forEach(({ level: reqLevel, class: className }) => {
+      if (level >= reqLevel) StateManager.set("Class", className);
     });
   };
 
-  const distributePoints = (points) => {
-    for (let i = 0; i < points; i++) {
-      const stat =
-        StateManager.STATS[
-          Math.floor(Math.random() * StateManager.STATS.length)
-        ];
-      const currentValue = parseInt(StateManager.get(stat));
-      StateManager.set(stat, currentValue + 1);
-    }
-  };
-
   const levelUp = () => {
-    const currentLevel = parseInt(StateManager.get("Level"));
-    const newLevel = currentLevel + 1;
+    const newLevel = StateManager.getInt("Level") + 1;
 
     StateManager.set("Level", newLevel);
-    const ap = parseInt(StateManager.get("Ap"));
-    distributePoints(ap);
+    StateManager.set("Hp", StateManager.MAX_HP(newLevel));
+    StateManager.set("Mp", StateManager.MAX_MP(newLevel));
+    StateManager.set(
+      "Ap",
+      StateManager.getInt("Ap") + StateManager.AP_PER_LEVEL,
+    );
 
-    StateManager.set("Hp", 100 + (newLevel - 1) * 475);
-    StateManager.set("Mp", 10 + (newLevel - 1) * 330);
-    StateManager.set("Ap", 0);
-
-    updateRankAndClass(newLevel);
+    updateClass(newLevel);
 
     return newLevel;
   };
 
   const shouldBecomeViolet = () => {
-    const level = parseInt(StateManager.get("Level"));
+    const level = StateManager.getInt("Level");
     return level >= 120 && level < 1000;
   };
 
-  const shouldBecomeNation = () => parseInt(StateManager.get("Level")) >= 1000;
+  const shouldBecomeNation = () => StateManager.getInt("Level") >= 1000;
 
   return {
     levelUp,
     shouldBecomeViolet,
     shouldBecomeNation,
-    updateRankAndClass,
   };
 })();
 
 const Utils = (() => {
-  const formatNumberWithSpaces = (num) => {
+  const formatNumber = (num) => {
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   };
 
@@ -200,9 +197,126 @@ const Utils = (() => {
     return "red";
   };
 
+  const createElement = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
   return {
-    formatNumberWithSpaces,
+    formatNumber,
     getTimeColor,
+    createElement,
+  };
+})();
+
+// Shared rendering of the quest list, used by every theme.
+const QuestView = (() => {
+  const QUEST_INFO = {
+    Pompes: { label: "POMPES", goal: 100, unit: "" },
+    Abdos: { label: "ABDOS", goal: 100, unit: "" },
+    Squats: { label: "SQUATS", goal: 100, unit: "" },
+    Course: { label: "COURSE", goal: 10, unit: "min" },
+  };
+
+  const getLabel = (quest) => QUEST_INFO[quest].label;
+
+  const getButtonText = (quest, done) => {
+    const { goal, unit } = QUEST_INFO[quest];
+    return `[${done ? goal : 0}/${goal}${unit}]`;
+  };
+
+  const renderItems = (container, { itemClass, nameClass, buttonClass }) => {
+    if (!container) return;
+    container.replaceChildren(
+      ...StateManager.QUESTS.map((quest) => {
+        const item = Utils.createElement("div", itemClass);
+        item.append(Utils.createElement("span", nameClass, `- ${getLabel(quest)}`));
+
+        const button = Utils.createElement(
+          "button",
+          buttonClass,
+          getButtonText(quest, false),
+        );
+        button.id = `daily-button-${quest}`;
+        button.addEventListener("click", () => window.handleQuestClick(quest));
+        item.append(button);
+
+        return item;
+      }),
+    );
+  };
+
+  return {
+    getLabel,
+    getButtonText,
+    renderItems,
+  };
+})();
+
+// In-game dialogs and notifications (replace the native alert / prompt).
+const Dialog = (() => {
+  const els = () => ({
+    modal: document.getElementById("system-modal"),
+    title: document.getElementById("system-modal-title"),
+    body: document.getElementById("system-modal-body"),
+    footer: document.getElementById("system-modal-footer"),
+  });
+
+  const close = () => {
+    const { modal } = els();
+    if (modal) modal.classList.add("hidden");
+  };
+
+  const open = ({ title, body, buttons = [{ label: "OK" }] }) => {
+    const { modal, title: titleEl, body: bodyEl, footer } = els();
+    if (!modal) return;
+
+    titleEl.textContent = title;
+    bodyEl.replaceChildren(...[].concat(body));
+    footer.replaceChildren(
+      ...buttons.map(({ label, className = "cancel-btn", onClick }) => {
+        const button = Utils.createElement("button", `modal-btn ${className}`, label);
+        button.addEventListener("click", () => (onClick ? onClick() : close()));
+        return button;
+      }),
+    );
+
+    modal.classList.remove("hidden");
+    const focusTarget = bodyEl.querySelector("input") || footer.lastChild;
+    if (focusTarget) focusTarget.focus();
+  };
+
+  let toastTimer;
+  const notify = (message) => {
+    const toast = document.getElementById("system-toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("visible"), 2500);
+  };
+
+  const init = () => {
+    const { modal } = els();
+    if (!modal) return;
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) close();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        close();
+        EventHandlers.handleRebootModalToggle(false);
+      }
+    });
+  };
+
+  return {
+    open,
+    close,
+    notify,
+    init,
   };
 })();
 
@@ -212,7 +326,6 @@ const UIManager = (() => {
     job: "#job",
     title: "#title",
     class: "#class",
-    rank: "#rank",
     hp: "#hp",
     mp: "#mp",
     hpBar: "#hp-bar",
@@ -220,42 +333,19 @@ const UIManager = (() => {
     level: "#level",
     ap: "#ap",
     fatigue: "#fatigue",
-    container2: "#container2",
     dynamicText: "#dynamicText",
   };
 
+  const setText = (selector, text) => {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = text;
+  };
+
   const updateCharacterInfo = (state) => {
-    const updates = {
-      [selectors.name]: state.name,
-      [selectors.job]: state.job,
-      [selectors.title]: state.title,
-      [selectors.class]: state.class,
-      [selectors.rank]: state.rank,
-    };
-
-    Object.entries(updates).forEach(([selector, text]) => {
-      const el = document.querySelector(selector);
-      if (el) el.textContent = text;
-    });
-  };
-
-  const updateVitalStats = (state) => {
-    const hpEl = document.querySelector(selectors.hp);
-    if (hpEl) hpEl.textContent = Utils.formatNumberWithSpaces(state.hp);
-
-    const mpEl = document.querySelector(selectors.mp);
-    if (mpEl) mpEl.textContent = Utils.formatNumberWithSpaces(state.mp);
-
-    updateProgressBars(state);
-  };
-
-  const updateLevelAndAP = (state) => {
-    const levelEl = document.querySelector(selectors.level);
-    if (levelEl)
-      levelEl.textContent = Utils.formatNumberWithSpaces(state.level);
-
-    const apEl = document.querySelector(selectors.ap);
-    if (apEl) apEl.textContent = Utils.formatNumberWithSpaces(state.ap);
+    setText(selectors.name, state.name);
+    setText(selectors.job, state.job);
+    setText(selectors.title, state.title);
+    setText(selectors.class, state.class);
   };
 
   const updateProgressBars = (state) => {
@@ -263,31 +353,26 @@ const UIManager = (() => {
     const mpPercent = (state.mp / state.maxMp) * 100;
 
     const hpBar = document.querySelector(selectors.hpBar);
-    if (hpBar) {
-      hpBar.style.width = Math.max(0, Math.min(100, hpPercent)) + "%";
-    }
+    if (hpBar) hpBar.style.width = Math.max(0, Math.min(100, hpPercent)) + "%";
 
     const mpBar = document.querySelector(selectors.mpBar);
-    if (mpBar) {
-      mpBar.style.width = Math.max(0, Math.min(100, mpPercent)) + "%";
-    }
+    if (mpBar) mpBar.style.width = Math.max(0, Math.min(100, mpPercent)) + "%";
+  };
+
+  const updateVitalStats = (state) => {
+    setText(selectors.hp, Utils.formatNumber(state.hp));
+    setText(selectors.mp, Utils.formatNumber(state.mp));
+    updateProgressBars(state);
+  };
+
+  const updateLevelAndAP = (state) => {
+    setText(selectors.level, Utils.formatNumber(state.level));
+    setText(selectors.ap, Utils.formatNumber(state.ap));
   };
 
   const updateStats = (stats) => {
-    const statMapping = {
-      Strength: "strength-number",
-      Vitality: "vitality-number",
-      Agility: "agility-number",
-      Intelligence: "intelligence-number",
-      Sense: "sense-number",
-    };
-
     StateManager.STATS.forEach((stat) => {
-      const selector = statMapping[stat];
-      if (selector) {
-        const el = document.querySelector(`#${selector}`);
-        if (el) el.textContent = Utils.formatNumberWithSpaces(stats[stat]);
-      }
+      setText(`#${stat.toLowerCase()}-number`, Utils.formatNumber(stats[stat]));
     });
   };
 
@@ -303,7 +388,7 @@ const UIManager = (() => {
     const button = document.querySelector(`#daily-button-${quest}`);
     if (!button) return;
     button.disabled = true;
-    button.textContent = quest === "Course" ? "[10/10min]" : "[100/100]";
+    button.textContent = QuestView.getButtonText(quest, true);
   };
 
   const resetQuestButtons = () => {
@@ -311,30 +396,18 @@ const UIManager = (() => {
       const button = document.querySelector(`#daily-button-${quest}`);
       if (!button) return;
       button.disabled = false;
-      button.textContent = quest === "Course" ? "[0/10min]" : "[0/100]";
+      button.textContent = QuestView.getButtonText(quest, false);
     });
   };
 
   const checkQuestButtons = () => {
     StateManager.QUESTS.forEach((quest) => {
-      if (QuestManager.isCompleted(quest)) {
-        updateQuestButton(quest);
-      }
+      if (QuestManager.isCompleted(quest)) updateQuestButton(quest);
     });
   };
 
   const updateFatigue = () => {
-    const completed = QuestManager.getCompletedCount();
-    const fatigueEl = document.querySelector(selectors.fatigue);
-    if (fatigueEl) fatigueEl.textContent = 25 * completed;
-  };
-
-  const applyTheme = () => {
-    if (LevelingManager.shouldBecomeNation()) {
-      NationTheme.apply(StateManager.getState());
-    } else if (LevelingManager.shouldBecomeViolet()) {
-      VioletTheme.apply();
-    }
+    setText(selectors.fatigue, 25 * QuestManager.getCompletedCount());
   };
 
   const updateTimeIndicator = () => {
@@ -342,79 +415,167 @@ const UIManager = (() => {
     if (el) el.style.color = Utils.getTimeColor();
   };
 
-  const init = () => {
-    StateManager.initializeDefaults();
+  const refreshAll = () => {
     updateMainStatus();
     checkQuestButtons();
     updateFatigue();
-    applyTheme();
     updateTimeIndicator();
+  };
+
+  const applyTheme = () => {
+    if (LevelingManager.shouldBecomeNation()) {
+      NationTheme.apply();
+    } else if (LevelingManager.shouldBecomeViolet()) {
+      VioletTheme.apply();
+    }
+    refreshAll();
+  };
+
+  const init = () => {
+    StateManager.initializeDefaults();
+    QuestView.renderItems(document.querySelector(".objectives-list"), {
+      itemClass: "quest-item",
+      nameClass: "quest-name",
+      buttonClass: "quest-score",
+    });
+    Dialog.init();
+    applyTheme();
   };
 
   return {
     init,
+    applyTheme,
+    refreshAll,
     updateMainStatus,
     updateFatigue,
     updateQuestButton,
     resetQuestButtons,
-    checkQuestButtons,
     updateTimeIndicator,
   };
 })();
 
 const EventHandlers = (() => {
+  const handleLevelUp = () => {
+    const newLevel = LevelingManager.levelUp();
+    UIManager.applyTheme();
+    Dialog.open({
+      title: "LEVEL UP !",
+      body: [
+        Utils.createElement("p", "", `NIVEAU ${Utils.formatNumber(newLevel)} ATTEINT`),
+        Utils.createElement(
+          "p",
+          "",
+          `+${StateManager.AP_PER_LEVEL} POINTS À DISTRIBUER`,
+        ),
+      ],
+      buttons: [
+        { label: "PLUS TARD" },
+        {
+          label: "DISTRIBUER",
+          className: "confirm-btn",
+          onClick: () => handlePointsDistribution(),
+        },
+      ],
+    });
+  };
+
   const handleQuestComplete = (quest) => {
+    if (QuestManager.isCompleted(quest)) return;
+
     QuestManager.complete(quest);
-    alert(`${quest}: terminé pour aujourd'hui`);
     UIManager.updateQuestButton(quest);
     UIManager.updateFatigue();
 
-    if (QuestManager.getCompletedCount() === 4) {
-      StateManager.set("Ap", parseInt(StateManager.get("Ap")) + 3);
-      UIManager.updateMainStatus();
+    if (QuestManager.areAllCompleted() && !QuestManager.isRewardClaimedToday()) {
+      QuestManager.claimReward();
+      handleLevelUp();
+    } else {
+      Dialog.notify(`${QuestView.getLabel(quest)} : TERMINÉ POUR AUJOURD'HUI`);
     }
   };
 
-  const handleLevelUp = () => {
-    LevelingManager.levelUp();
+  const buildPointsBody = () => {
+    const state = StateManager.getState();
+    const info = Utils.createElement(
+      "p",
+      "",
+      `POINTS RESTANTS : ${Utils.formatNumber(state.ap)}`,
+    );
+
+    const list = Utils.createElement("div", "stat-picker");
+    StateManager.STATS.forEach((stat) => {
+      const button = Utils.createElement(
+        "button",
+        "stat-picker-btn",
+        `${stat.toUpperCase()} : ${Utils.formatNumber(state.stats[stat])}  +`,
+      );
+      button.disabled = state.ap <= 0;
+      button.addEventListener("click", () => spendPoint(stat));
+      list.append(button);
+    });
+
+    return [info, list];
+  };
+
+  const spendPoint = (stat) => {
+    const ap = StateManager.getInt("Ap");
+    if (ap <= 0) return;
+    StateManager.set(stat, StateManager.getInt(stat) + 1);
+    StateManager.set("Ap", ap - 1);
     UIManager.updateMainStatus();
-    UIManager.updateFatigue();
-    UIManager.applyTheme();
+    handlePointsDistribution();
   };
 
   const handlePointsDistribution = () => {
-    let ap = parseInt(StateManager.get("Ap")) || 0;
-
-    if (ap <= 0) {
-      alert("Vous n'avez pas de points disponibles!");
+    if (StateManager.getInt("Ap") <= 0) {
+      Dialog.open({
+        title: "STATUS",
+        body: Utils.createElement("p", "", "AUCUN POINT DISPONIBLE."),
+      });
       return;
     }
 
-    const statToIncrease = prompt(
-      "Quelle stat voulez-vous augmenter?\n\nOptions: Strength, Vitality, Agility, Intelligence, Sense",
-      "Strength",
-    );
+    Dialog.open({
+      title: "DISTRIBUER LES POINTS",
+      body: buildPointsBody(),
+      buttons: [{ label: "FERMER" }],
+    });
+  };
 
-    if (!statToIncrease || !StateManager.STATS.includes(statToIncrease)) {
-      alert("Stat invalide!");
-      return;
-    }
+  const handleEditName = () => {
+    const input = Utils.createElement("input", "modal-input");
+    input.type = "text";
+    input.maxLength = StateManager.NAME_MAX_LENGTH;
+    input.value = StateManager.get("Name");
 
-    const currentValue = parseInt(StateManager.get(statToIncrease));
-    StateManager.set(statToIncrease, currentValue + 1);
-    StateManager.set("Ap", ap - 1);
-    UIManager.updateMainStatus();
-    alert(`${statToIncrease} augmenté de 1! Points restants: ${ap - 1}`);
+    const save = () => {
+      const name = input.value.trim().toUpperCase();
+      if (name) {
+        StateManager.set("Name", name);
+        UIManager.updateMainStatus();
+      }
+      Dialog.close();
+    };
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") save();
+    });
+
+    Dialog.open({
+      title: "NOM DU JOUEUR",
+      body: input,
+      buttons: [
+        { label: "ANNULER" },
+        { label: "VALIDER", className: "confirm-btn", onClick: save },
+      ],
+    });
+    input.select();
   };
 
   const handleRebootModalToggle = (show) => {
     const modal = document.getElementById("reboot-modal");
     if (!modal) return;
-    if (show) {
-      modal.classList.remove("hidden");
-    } else {
-      modal.classList.add("hidden");
-    }
+    modal.classList.toggle("hidden", !show);
   };
 
   const handleReboot = () => {
@@ -425,16 +586,16 @@ const EventHandlers = (() => {
 
   return {
     handleQuestComplete,
-    handleLevelUp,
     handlePointsDistribution,
+    handleEditName,
     handleRebootModalToggle,
     handleReboot,
   };
 })();
 
 window.handleQuestClick = (quest) => EventHandlers.handleQuestComplete(quest);
-window.handleLevelUp = () => EventHandlers.handleLevelUp();
 window.handlePointsClick = () => EventHandlers.handlePointsDistribution();
+window.editName = () => EventHandlers.handleEditName();
 window.openRebootModal = () => EventHandlers.handleRebootModalToggle(true);
 window.closeRebootModal = () => EventHandlers.handleRebootModalToggle(false);
 window.confirmReboot = () => {
