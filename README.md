@@ -1,10 +1,17 @@
 # 🗡️ Solo Leveling Training
 
+![HTML](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+[![License](https://img.shields.io/badge/license-attribution-blue)](LICENSE.md)
+
 Application RPG inspirée par **Solo Leveling** pour tracker vos entraînements quotidiens. Complétez vos missions, gagnez des niveaux et débloquez 3 thèmes visuels différents.
 
 ---
 
 ## 🚀 Démarrage Rapide
+
+**Prérequis :** un navigateur récent. Python 3 est optionnel (serveur local).
 
 ```bash
 python3 -m http.server 8000
@@ -30,10 +37,15 @@ Chaque jour, vous avez **4 missions à accomplir** :
 
 ### Récompenses
 
-Complétez toutes les missions pour gagner :
+Complétez les 4 missions pour gagner (une fois par jour) :
 
 - ⬆️ **+1 Niveau**
-- ⭐ **+3 Points** à distribuer entre 5 stats : Force, Agilité, Vitalité, Intelligence, Sens
+- ⭐ **+3 Points** à distribuer entre 5 stats : Strength, Vitality, Agility, Intelligence, Sense
+
+Cliquez sur **REMAINING POINTS** pour les distribuer, et sur ⚙️ à côté du nom pour le modifier.
+
+> [!TIP]
+> Le bouton ⚙️ en haut à droite (**REBOOT**) décoche les quêtes du jour en cas d'erreur. Le niveau et les points déjà gagnés sont conservés.
 
 ### Thèmes Visuels par Niveau
 
@@ -105,4 +117,5 @@ Complétez toutes les missions pour gagner :
 
 ## 💾 Sauvegarde Automatique
 
-Les données sont sauvegardées localement dans le navigateur (localStorage).
+> [!NOTE]
+> La progression est sauvegardée automatiquement dans le navigateur (`localStorage`). Vider les données du site, changer de navigateur ou d'appareil fait repartir de zéro.
